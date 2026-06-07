@@ -78,6 +78,46 @@ export function AuthProvider({ children }) {
     }
   }, [profile?.theme]);
 
+  // Apply accent color and derived variants whenever settings change
+  useEffect(() => {
+    const root = document.documentElement;
+    const hex = settings?.accent_color || '#6C63FF';
+
+    // Parse hex → r,g,b for alpha variants
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+
+    // Lighten for hover (+15 per channel, clamped to 255)
+    const clamp = v => Math.min(255, Math.max(0, v));
+    const toHex = v => clamp(v).toString(16).padStart(2, '0');
+    const hoverHex = `#${toHex(r + 15)}${toHex(g + 15)}${toHex(b + 15)}`;
+    const activeHex = `#${toHex(r - 30)}${toHex(g - 30)}${toHex(b - 30)}`;
+
+    root.style.setProperty('--color-accent', hex);
+    root.style.setProperty('--color-accent-dim', `rgba(${r}, ${g}, ${b}, 0.15)`);
+    root.style.setProperty('--color-accent-hover', hoverHex);
+    root.style.setProperty('--color-accent-active', activeHex);
+    root.style.setProperty('--color-accent-glow', `rgba(${r}, ${g}, ${b}, 0.35)`);
+    root.style.setProperty('--shadow-accent', `0 4px 24px rgba(${r}, ${g}, ${b}, 0.3)`);
+  }, [settings?.accent_color]);
+
+  // Apply font size
+  useEffect(() => {
+    const sizeMap = { small: '14px', medium: '16px', large: '18px' };
+    const size = sizeMap[settings?.font_size] || '16px';
+    document.documentElement.style.setProperty('font-size', size);
+  }, [settings?.font_size]);
+
+  // Apply compact mode
+  useEffect(() => {
+    if (settings?.compact_mode) {
+      document.documentElement.setAttribute('data-compact', 'true');
+    } else {
+      document.documentElement.removeAttribute('data-compact');
+    }
+  }, [settings?.compact_mode]);
+
   const signIn = async (email, password) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     return { data, error };
