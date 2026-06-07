@@ -67,6 +67,21 @@ export default function SettingsPage() {
 
   const ACCENT_COLORS = ['#6C63FF','#38BDF8','#34D399','#F472B6','#FBBF24','#F87171','#A78BFA','#FB923C'];
 
+  const applyAccentPreview = (hex) => {
+    const root = document.documentElement;
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    const clamp = v => Math.min(255, Math.max(0, v));
+    const toHex = v => clamp(v).toString(16).padStart(2, '0');
+    root.style.setProperty('--color-accent', hex);
+    root.style.setProperty('--color-accent-dim', `rgba(${r}, ${g}, ${b}, 0.15)`);
+    root.style.setProperty('--color-accent-hover', `#${toHex(r + 15)}${toHex(g + 15)}${toHex(b + 15)}`);
+    root.style.setProperty('--color-accent-active', `#${toHex(r - 30)}${toHex(g - 30)}${toHex(b - 30)}`);
+    root.style.setProperty('--color-accent-glow', `rgba(${r}, ${g}, ${b}, 0.35)`);
+    root.style.setProperty('--shadow-accent', `0 4px 24px rgba(${r}, ${g}, ${b}, 0.3)`);
+  };
+
   return (
     <div className="animate-fade-in" style={{ maxWidth: 680, margin: '0 auto' }}>
       <div className="page-header">
@@ -159,10 +174,10 @@ export default function SettingsPage() {
                 <label className="form-label">Accent Color</label>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   {ACCENT_COLORS.map(c => (
-                    <div key={c} onClick={() => setSettingsForm(f => ({ ...f, accent_color: c }))} style={{ width: 32, height: 32, borderRadius: '50%', background: c, cursor: 'pointer', border: settingsForm.accent_color === c ? '3px solid white' : '2px solid transparent', boxShadow: settingsForm.accent_color === c ? `0 0 0 2px ${c}` : 'none', transition: 'all 150ms' }} />
+                    <div key={c} onClick={() => { setSettingsForm(f => ({ ...f, accent_color: c })); applyAccentPreview(c); }} style={{ width: 32, height: 32, borderRadius: '50%', background: c, cursor: 'pointer', border: settingsForm.accent_color === c ? '3px solid white' : '2px solid transparent', boxShadow: settingsForm.accent_color === c ? `0 0 0 2px ${c}` : 'none', transition: 'all 150ms' }} />
                   ))}
                 </div>
-                <div className="form-hint">Colors apply after saving and refresh</div>
+                <div className="form-hint">Save to apply your accent color</div>
               </div>
 
               <div className="form-group">
